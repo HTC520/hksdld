@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>海克斯评级浮窗</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+  #stage { position: absolute; inset: 0; pointer-events: none; }
+
+  /* 原版海克斯卡片角标：卡片正下方居中的深棕底 + 金色边框评级方块 */
+  .card-badge {
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+    background: #3b2c18;
+    border: 1px solid #c9a35d;
+    border-radius: 2px;
+    color: #f3dfb8;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .card-badge.tier-S { color: #ffe9a8; border-color: #e8c46a; background: #4a3415; }
+  .card-badge.tier-A { color: #ffdca0; }
+  .card-badge.tier-D { color: #d9bfa0; }
+  .card-badge .rec-dot {
+    position: absolute; top: -5px; right: -5px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #e8c46a; border: 1px solid #3b2c18;
+    box-shadow: 0 0 6px rgba(232, 196, 106, 0.8);
+  }
+
+  /* 原版选人浮窗：贴靠客户端旁的英雄数据条 */
+  .champ-bar {
+    position: absolute;
+    min-width: 208px;
+    padding: 8px 10px;
+    background: rgba(20, 22, 28, 0.92);
+    border: 1px solid #a88446;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    color: #f3ead8;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  .champ-bar .hd {
+    font-size: 11px; color: #d9b980; letter-spacing: 0.5px;
+    padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid rgba(201, 163, 93, 0.35);
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  .champ-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 6px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .champ-row.best { background: rgba(201, 163, 93, 0.18); }
+  .champ-row .tier {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: #3b2c18; border: 1px solid #c9a35d; border-radius: 2px;
+    color: #f3dfb8; font-weight: 700; font-size: 13px;
+  }
+  .champ-row .nm { font-size: 13px; font-weight: 600; flex: 1; white-space: nowrap; }
+  .champ-row .wr { font-size: 12px; color: #f3dfb8; }
+  .champ-row .rk { font-size: 10px; color: #a9a29a; }
+  .champ-bar .ft { font-size: 10px; color: #8e877d; margin-top: 6px; text-align: right; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const stage = document.getElementById('stage');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+const pct = (v) => (v == null || !isFinite(v)) ? '--' : (v * 100).toFixed(1) + '%';
+
+function render(p) {
+  stage.innerHTML = '';
+  if (!p) return;
+  if (p.kind === 'augment' && Array.isArray(p.items)) {
+    const rect = p.gameRect || [0, 0, window.innerWidth, window.innerHeight];
+    for (const it of p.items) {
+      if (!it.bbox || it.bbox.length !== 4) continue;
+      const [x1, y1, x2, y2] = it.bbox;
+      const cw = Math.max(1, x2 - x1);
+      const bw = Math.max(42, Math.min(72, Math.round(cw * 0.155)));
+      const bh = Math.round(bw * 0.8);
+      const left = Math.round(rect[0] + x1 + cw / 2 - bw / 2);
+      const top = Math.round(rect[1] + y2 + 12);
+      const div = document.createElement('div');
+      div.className = 'card-badge tier-' + esc(it.tier || '?');
+      div.style.left = left + 'px';
+      div.style.top = top + 'px';
+      div.style.width = bw + 'px';
+      div.style.height = bh + 'px';
+      div.style.fontSize = Math.round(bh * 0.56) + 'px';
+      div.title = `${it.name || ''} · ${it.tier || '?'} · 胜率 ${pct(it.score)} · 选取率 ${pct(it.pickRate)} · ${it.sampleCount || 0} 场${it.recommended ? ' · 推荐' : ''}`;
+      div.textContent = it.tier || '?';
+      if (it.recommended) {
+        const dot = document.createElement('span');
+        dot.className = 'rec-dot';
+        div.appendChild(dot);
+      }
+      stage.appendChild(div);
+    }
+    return;
+  }
+  if (p.kind === 'champion' && Array.isArray(p.heroes) && p.heroes.length) {
+    const rect = p.gameRect || [0, 0, 0, 0];
+    const barW = 214;
+    let left = rect[2] + 8;
+    if (left + barW > window.innerWidth - 8) left = rect[0] - barW - 8;
+    if (left < 8) left = 8;
+    const top = Math.max(8, Math.min(rect[1] + 80, window.innerHeight - 260));
+    const div = document.createElement('div');
+    div.className = 'champ-bar';
+    div.style.left = Math.round(left) + 'px';
+    div.style.top = Math.round(top) + 'px';
+    div.style.width = barW + 'px';
+    div.innerHTML = `
+      <div class="hd"><span>${esc(p.title || '选英雄 · 评级速览')}</span><span>${esc(p.sub || '')}</span></div>
+      ${p.heroes.map(h => `<div class="champ-row ${h.id === p.recommendedId ? 'best' : ''}">
+        <span class="tier">${esc(h.tier || '?')}</span>
+        <span class="nm">${esc(h.name)}</span>
+        <span class="wr">${pct(h.winRate)}</span>
+        <span class="rk">#${h.rank ?? '-'}</span>
+      </div>`).join('')}
+      <div class="ft">本地数据 · 仅供参考</div>`;
+    stage.appendChild(div);
+  }
+}
+
+if (window.overlayAPI && window.overlayAPI.onUpdate) window.overlayAPI.onUpdate(render);
+window.overlayRender = render;
+</script>
+</body>
+</html>
