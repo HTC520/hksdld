@@ -1,0 +1,36 @@
+{
+  "enabled": false,
+  "autoAccept": false,
+  "acceptKeyVK": 32,
+  "acceptClick": null,
+  "acceptTitleKeywords": [
+    "接受对局",
+    "Accept Match",
+    "接受",
+    "Accept"
+  ],
+  "windowKeywords": [
+    "League of Legends",
+    "英雄联盟",
+    "Riot Client"
+  ],
+  "pollMs": 1500,
+  "confThresh": 0.25,
+  "captureRegion": null,
+  "captureDelayMs": 1200,
+  "championId": "25",
+  "autoRecognize": true,
+  "autoIntervalMs": 3000,
+  "autoHeroIntervalMs": 4000,
+  "autoOnlyForeground": true,
+  "autoMinCards": 2,
+  "autoCooldownMs": 10000,
+  "autoAlwaysOnTop": false,
+  "autoGameKeywords": [
+    "League of Legends",
+    "英雄联盟"
+  ],
+  "overlayEnabled": true,
+  "overlayPosition": "top-right",
+  "overlayOpacity": 0.96
+}

@@ -1,0 +1,14 @@
+{
+  "cardBadge": true,
+  "cardDelta": true,
+  "cardOverlay": true,
+  "cardPickRate": true,
+  "cardWinRate": true,
+  "dataPanel": true,
+  "lowSampleHint": true,
+  "lowSampleThreshold": 1000,
+  "premade": true,
+  "recent": true,
+  "spellHint": true,
+  "teamSide": true
+}

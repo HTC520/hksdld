@@ -1,0 +1,22 @@
+{
+  "allMatches": 21372954,
+  "assets": {
+    "file": "client-data/resources/16.23-03419d3e6fdf/assets.zip",
+    "sha256": "74826c0e24330803b842038ae33333d153369084212df37cbb0fe94363883a35"
+  },
+  "buildTimeUnixMs": 1795815915193,
+  "dataDate": "2026-11-27",
+  "gameVersion": "16.23",
+  "highMatches": 5343238,
+  "resources": [
+    {
+      "file": "client-data/resources/16.23-03419d3e6fdf/resources-zh-CN.zip",
+      "locale": "zh-CN",
+      "sha256": "e3f027b78bc157a7e01cb9a7620bb0741bd3b5bb49b6befd1a5101af488bbbc2"
+    }
+  ],
+  "stats": {
+    "file": "client-data/data/16.23-20261127-28d65d892701/stats.zip",
+    "sha256": "7a3d237ec3e334f7810958c90e87af2c51517904a439ff6fbd75a2f6826119c2"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "_referenceOnly": true,
+  "_notice": "此文件仅为当前 schema 参考；编辑它不会改变应用设置。请使用应用设置页；实际文件为 %LOCALAPPDATA%/ARAMLabCpp/settings.json。",
+  "overlay": true,
+  "enabled": true,
+  "closeToTray": true,
+  "hideCapture": true,
+  "sample": "all",
+  "theme": "system",
+  "language": "zh-CN",
+  "stage": 0,
+  "palmAi": {
+    "items": true,
+    "augments": true,
+    "combinations": true,
+    "backgroundTransparency": 22,
+    "opening": true
+  },
+  "clientFeatures": {
+    "autoAccept": true,
+    "acceptDelay": 1,
+    "dataPanel": true,
+    "teamSide": true,
+    "premade": true,
+    "recent": true,
+    "instantPick": true,
+    "instantSwap": true,
+    "spellHint": true,
+    "autoSpells": true,
+    "flashOnF": false,
+    "injectItems": true,
+    "presence": "unchanged",
+    "spellPolicy": "winrate",
+    "fixedSpells": [
+      4,
+      32
+    ],
+    "spellMemory": {}
+  }
+}
